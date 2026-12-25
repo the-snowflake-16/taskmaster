@@ -1,22 +1,16 @@
-# Taskmaster
+Taskmaster
 
-Менеджер процесів на C++: запускає програми з конфігу, стежить за ними і перезапускає, якщо вони падають.
+A process manager written in C++. It starts the programs listed in a config file, monitors them and restarts them if they crash.
 
-## Архітектура
-
-```
- користувач
+Architecture
+   user
      │ start server
      ▼
-   shell ───────► core ───подія───► logger
+   shell ───────► core ───event───► logger
                    ▲
                    │ ProgramConfig
                  config ◄── config/example.yaml
-```
-
-## Структура
-
-```
+Structure
 taskmaster/
 ├── src/
 │   ├── shell/     # Shell
@@ -24,27 +18,21 @@ taskmaster/
 │   ├── config/    # ConfigParser
 │   ├── logger/    # Logger
 │   └── main.cpp
-├── tests/         # тестові програми
-└── config/        # YAML-файли
-```
-
-## Що де
-
-| Де | Що робить | Відповідає |
-|---|---|---|
-| `src/shell/` | Читає команди користувача і показує результат | Ольга |
-| `src/core/` | Запускає, зупиняє і перезапускає процеси, зберігає їхні стани | Тетяна |
-| `src/core/ProgramConfig.hpp` | Налаштування однієї програми | разом |
-| `src/core/Supervisor.hpp` | Публічні методи ядра: `start`, `stop`, `restart`, `status`, `reload`, `shutdown` | разом |
-| `src/config/` | Читає YAML, перевіряє його і створює `ProgramConfig` | Ольга |
-| `src/logger/` | Записує події у файл | Ольга |
-| `src/main.cpp` | Створює всі частини і з'єднує їх | разом |
-| `tests/` | Програми, які навмисно падають, зависають або ігнорують сигнали | Ольга |
-| `config/` | Приклади конфігів для запуску | Ольга |
-
-## Правила
-
-- `core` не залежить від `shell`: нічого не друкує в термінал, лише повертає результат.
-- `core` не читає YAML: отримує готовий `ProgramConfig`.
-- `core` не пише у файл логів: лише повідомляє про подію.
-- `ProgramConfig.hpp` і `Supervisor.hpp` змінюємо тільки разом, окремим PR.
+├── tests/         # test programs
+└── config/        # YAML files
+What is where
+Path	What it does	Owner
+src/shell/	Reads user commands and prints the results	Olha
+src/core/	Starts, stops and restarts processes, keeps track of their states	Tetiana
+src/core/ProgramConfig.hpp	Settings of a single program	both
+src/core/Supervisor.hpp	Public methods of the core: start, stop, restart, status, reload, shutdown	both
+src/config/	Reads and validates the YAML file, creates ProgramConfig	Olha
+src/logger/	Writes events to a file	Olha
+src/main.cpp	Creates all the parts and connects them	both
+tests/	Programs that crash, hang or ignore signals on purpose	Olha
+config/	Example configs	Olha
+Rules
+core does not depend on shell: it never prints to the terminal, it only returns results.
+core does not read YAML: it receives a ready ProgramConfig.
+core does not write to the log file: it only reports events.
+ProgramConfig.hpp and Supervisor.hpp are changed only together, in a separate PR.
