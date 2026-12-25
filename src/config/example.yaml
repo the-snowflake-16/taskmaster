@@ -1,0 +1,47 @@
+# Example config for Taskmaster.
+# All commands below exist on any Linux system.
+
+programs:
+
+  # Runs for a long time. Shows every available field.
+  sleeper:
+    cmd: "/bin/sleep 1000"
+    numprocs: 2                  # how many processes to run
+    autostart: true              # start when taskmaster starts
+    autorestart: always          # always | never | unexpected
+    exitcodes: [0]               # exit codes that count as expected
+    starttime: 1                 # seconds to stay alive to count as started
+    startretries: 3              # attempts before FATAL
+    stopsignal: TERM             # signal used to stop the process
+    stoptime: 5                  # seconds to wait before SIGKILL
+    stdout: /tmp/sleeper.out     # file, or /dev/null to discard the output
+    stderr: /tmp/sleeper.err
+    workingdir: /tmp
+    umask: "022"
+    env:
+      MODE: "test"
+      LEVEL: "1"
+
+  # Prints its environment and exits with code 0.
+  # Code 0 is expected, so it is not restarted.
+  show_env:
+    cmd: "/usr/bin/env"
+    autorestart: unexpected
+    exitcodes: [0]
+    starttime: 0
+    stdout: /tmp/show_env.out
+    env:
+      HELLO: "world"
+
+  # Exits with code 1 immediately, so it never starts successfully.
+  # Expected result: FATAL after startretries attempts.
+  broken:
+    cmd: "/bin/false"
+    starttime: 2
+    startretries: 3
+
+  # Not started automatically, only with "start manual".
+  manual:
+    cmd: "/bin/sleep 500"
+    autostart: false
+    autorestart: never
